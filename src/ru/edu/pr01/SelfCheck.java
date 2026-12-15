@@ -1,10 +1,5 @@
 package ru.edu.pr01;
 
-import java.util.*;
-import java.time.*;
-import java.nio.file.*;
-import java.io.*;
-
 public class SelfCheck {
     private static int count;
 
@@ -17,26 +12,29 @@ public class SelfCheck {
     private static void rejects(String name, Runnable operation) {
         try {
             operation.run();
-        } catch (IllegalArgumentException | IllegalStateException | DateTimeException e) {
-            test(name + " → " + e.getMessage(), true);
+        } catch (IllegalArgumentException e) {
+            test(name + " (отклонено)", true);
             return;
         }
-        throw new AssertionError("Ожидался отказ — " + name);
+        throw new AssertionError("Ожидалось исключение для проверки " + name);
     }
 
-    public static void main(String[] args) throws Exception {
-        test("2 × 100, скидка 10%, НДС 20% → 216", Math.abs(OrderCalculator.calculateTotal(2,100,10,20)-216)<1e-8);
-        test("1 единица, цена 0.01, без скидки", OrderCalculator.isValid(1,0.01,0));
-        test("10 000 × 5 000 000, скидка 30%", OrderCalculator.isValid(10000,5000000,30));
-        test("Количество 10 001 отклонено", !OrderCalculator.isValid(10001,1,0));
-        rejects("Количество 0", () -> OrderCalculator.calculateTotal(0,100,0,20));
-        rejects("Цена 5 000 000.01", () -> OrderCalculator.calculateTotal(1,5000000.01,0,20));
-        test("Скидка 30.01% допустима в варианте 8", OrderCalculator.isValid(1,100,30.01));
-        rejects("Цена не задана числом", () -> OrderCalculator.calculateTotal(1,Double.NaN,0,20));
-        rejects("Пустое количество", () -> Integer.parseInt(""));
-        test("НДС начислен после скидки", OrderCalculator.calculateVat(OrderCalculator.applyDiscount(200,10),20)==36);
-        test("Вариант 8, скидка 45% → 66 ₽ с НДС",Math.abs(OrderCalculator.calculateTotal(1,100,45,20)-66)<1e-8);
-        rejects("Скидка выше 45%", () -> OrderCalculator.calculateTotal(1,100,45.01,20));
-        System.out.println("Пройдено проверок — " + count);
+    public static void main(String[] args) {
+        test("Две единицы по 100 руб., скидка 10%, НДС 20% = 216 руб.",
+                Math.abs(OrderCalculator.calculateTotal(2, 100, 10, 20) - 216) < 1e-8);
+        test("Одна единица за 1 копейку", OrderCalculator.isValid(1, 0.01, 0));
+        test("10 000 шт. по 5 000 000 руб., скидка 30%", OrderCalculator.isValid(10000, 5000000, 30));
+        test("Количество 10 001 выше максимума", !OrderCalculator.isValid(10001, 1, 0));
+        rejects("Количество 0", () -> OrderCalculator.calculateTotal(0, 100, 0, 20));
+        rejects("Цена 5 000 000.01", () -> OrderCalculator.calculateTotal(1, 5_000_000.01, 0, 20));
+        test("Скидка 30.01%", OrderCalculator.isValid(1, 100, 30.01));
+        rejects("Цена NaN", () -> OrderCalculator.calculateTotal(1, Double.NaN, 0, 20));
+        rejects("Пустое поле количества", () -> Integer.parseInt(""));
+        test("НДС начислен после скидки",
+                OrderCalculator.calculateVat(OrderCalculator.applyDiscount(200, 10), 20) == 36);
+        test("100 руб. со скидкой 45% и НДС 20% = 66 руб.",
+                Math.abs(OrderCalculator.calculateTotal(1, 100, 45, 20) - 66) < 1e-8);
+        rejects("Скидка 45.01%", () -> OrderCalculator.calculateTotal(1, 100, 45.01, 20));
+        System.out.println("Пройдено проверок: " + count);
     }
 }

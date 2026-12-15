@@ -1,33 +1,39 @@
 package ru.edu.pr01;
 
-import java.nio.file.*;
-import java.util.*;
-import java.time.*;
-import java.io.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         Path file = Path.of(args.length == 0 ? "data/sample.csv" : args[0]);
-
-        int lineNumber = 0;
-        for (String line : Files.readAllLines(file)) {
-            lineNumber++;
-            if (lineNumber == 1) continue;
+        var rows = Files.readAllLines(file);
+        for (int i = 1; i < rows.size(); i++) {
             try {
-                String[] x = line.split(";", -1);
-                if (x.length != 3) throw new IllegalArgumentException("Число полей должно быть равно 3");
-                int q = Integer.parseInt(x[0]);
-                double p = Double.parseDouble(x[1]), discount = Double.parseDouble(x[2]);
-                double vat = OrderCalculator.VAT_RATE;
-                double total = OrderCalculator.calculateTotal(q, p, discount, vat);
-                double base = OrderCalculator.calculateBase(q, p);
-                double net = OrderCalculator.applyDiscount(base, discount);
-                System.out.printf(Locale.US, "База %.2f ₽, скидка %.2f ₽, НДС %.2f ₽, итог %.2f ₽%n",
-                        base, base - net, OrderCalculator.calculateVat(net, vat), total);
-            } catch (IllegalArgumentException | IllegalStateException | DateTimeException ex) {
-                System.out.println("Строка " + lineNumber + " — " + ex.getMessage());
+                printOrder(rows.get(i));
+            } catch (NumberFormatException e) {
+                System.out.printf("Строка %d. Проверьте формат чисел.%n", i + 1);
+            } catch (IllegalArgumentException e) {
+                System.out.printf("Строка %d. %s%n", i + 1, e.getMessage());
             }
         }
+    }
 
+    private static void printOrder(String row) {
+        String[] fields = row.split(";", -1);
+        if (fields.length != 3) {
+            throw new IllegalArgumentException("Нужны количество, цена и процент скидки.");
+        }
+
+        int quantity = Integer.parseInt(fields[0].strip());
+        double price = Double.parseDouble(fields[1]);
+        double percent = Double.parseDouble(fields[2]);
+        double base = OrderCalculator.calculateBase(quantity, price);
+        double net = OrderCalculator.applyDiscount(base, percent);
+        double vat = OrderCalculator.calculateVat(net, OrderCalculator.VAT_RATE);
+
+        System.out.printf(Locale.US, "Сумма %.2f руб., скидка %.2f руб., НДС %.2f руб., к оплате %.2f руб.%n",
+                base, base - net, vat, OrderCalculator.totalWithVat(net, vat));
     }
 }
