@@ -1,0 +1,10 @@
+digraph C {
+graph [bgcolor="white",pad=.18,nodesep=.35,ranksep=.46];
+node [shape=record,style=filled,color="#346585",fillcolor="#F2F7FC",fontname="Arial",fontsize=13,margin="0.13,0.10"];
+edge [color="#496577",fontname="Arial",fontsize=11,arrowsize=.75];
+OrderCalculator [label="{OrderCalculator|VAT_RATE = 20\lMAX_DISCOUNT = 45\l|+ isValid() boolean\l+ calculateBase() double\l+ applyDiscount() double\l+ calculateVat() double\l+ calculateTotal() double\l}"];
+Main [label="{Main|+ main()\l}"];
+SelfCheck [label="{SelfCheck|+ main()\l}"];
+Main -> OrderCalculator [style=dashed,arrowhead=vee];
+SelfCheck -> OrderCalculator [style=dashed,arrowhead=vee];
+}
