@@ -1,22 +1,29 @@
 package ru.edu.pr01;
 
 import java.io.IOException;
-import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         Path file = Path.of(args.length == 0 ? "data/sample.csv" : args[0]);
-        var rows = Files.readAllLines(file);
-        for (int i = 1; i < rows.size(); i++) {
-            try {
-                printOrder(rows.get(i));
-            } catch (NumberFormatException e) {
-                System.out.printf("Строка %d. Проверьте формат чисел.%n", i + 1);
-            } catch (IllegalArgumentException e) {
-                System.out.printf("Строка %d. %s%n", i + 1, e.getMessage());
+        try (Scanner input = new Scanner(file, StandardCharsets.UTF_8)) {
+            if (input.hasNextLine()) input.nextLine(); // заголовок CSV
+            int number = 1;
+            while (input.hasNextLine()) {
+                String row = input.nextLine();
+                number++;
+                try {
+                    printOrder(row);
+                } catch (NumberFormatException e) {
+                    System.out.printf("Строка %d. Проверьте формат чисел.%n", number);
+                } catch (IllegalArgumentException e) {
+                    System.out.printf("Строка %d. %s%n", number, e.getMessage());
+                }
             }
+            if (input.ioException() != null) throw input.ioException();
         }
     }
 
